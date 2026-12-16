@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Meal & Common Foods Calorie Calculator</title>
+  <title>Meal & Food Calorie Calculator</title>
   <style>
     :root {
       --bg: #ffffff;
@@ -92,7 +92,7 @@
     }
     .item-row {
       display: grid;
-      grid-template-columns: 1fr 88px 72px;
+      grid-template-columns: 1fr 94px 72px;
       gap: 8px;
       align-items: center;
       background: var(--card);
@@ -109,7 +109,7 @@
     }
     .gram-wrap input {
       width: 100%;
-      padding: 5px 22px 5px 8px;
+      padding: 5px 26px 5px 8px;
       border: 1px solid var(--border);
       border-radius: 6px;
       font-size: 13px;
@@ -139,7 +139,6 @@
     }
     .total-label { font-size: 12px; color: var(--green); font-weight: 500; }
     .total-val { font-size: 22px; font-weight: 700; color: var(--green); }
-    .total-kj { font-size: 12px; color: var(--muted); font-weight: 400; margin-left: 6px; }
     .footer-actions {
       display: flex;
       gap: 8px;
@@ -176,7 +175,7 @@
 
     <div class="tabs">
       <button class="tab-btn active" onclick="switchTab('shake', this)">🥑 Avocado Blueberry Shake</button>
-      <button class="tab-btn" onclick="switchTab('yogurt', this)">🥣 Yogurt Oat Bowl</button>
+      <button class="tab-btn" onclick="switchTab('yogurt', this)">🥣 Greek Yogurt Bowl</button>
       <button class="tab-btn" onclick="switchTab('common', this)">🍱 Other Common Foods</button>
     </div>
 
@@ -189,13 +188,10 @@
     <div class="footer">
       <div>
         <div class="total-label">Total Calories</div>
-        <div>
-          <span class="total-val" id="totalKcal">0 kcal</span>
-          <span class="total-kj" id="totalKj">(0 kJ)</span>
-        </div>
+        <div class="total-val" id="totalKcal">0 kcal</div>
       </div>
       <div class="footer-actions">
-        <button class="reset-btn" onclick="resetCurrent()" title="Reset weights">Reset</button>
+        <button class="reset-btn" onclick="resetCurrent()" title="Reset to default amounts">Reset</button>
         <button class="copy-btn" id="copyBtn" onclick="copyTotal()">Copy kcal</button>
       </div>
     </div>
@@ -206,26 +202,26 @@
 
     const initialData = {
       shake: [
-        { name: "Milk (牛奶)", kjPer100g: 287, grams: 250, defaultGrams: 250 },
-        { name: "Avocado (牛油果)", kjPer100g: 597, grams: 60, defaultGrams: 60 },
-        { name: "Blueberries (蓝莓)", kjPer100g: 209.2, grams: 50, defaultGrams: 50 }
+        { name: "Milk", kjPer100: 287, unit: "ml", amount: 500, defaultAmount: 500 },
+        { name: "Avocado", kjPer100: 597, unit: "g", amount: 80, defaultAmount: 80 },
+        { name: "Blueberries", kjPer100: 209.2, unit: "g", amount: 20, defaultAmount: 20 }
       ],
       yogurt: [
-        { name: "Yogurt (酸奶)", kjPer100g: 351, grams: 150, defaultGrams: 150 },
-        { name: "Oats (燕麦)", kjPer100g: 1985, grams: 40, defaultGrams: 40 },
-        { name: "Blueberries (蓝莓)", kjPer100g: 209.2, grams: 50, defaultGrams: 50 }
+        { name: "Greek Yogurt", kjPer100: 351, unit: "g", amount: 135, defaultAmount: 135 },
+        { name: "Dark Chocolate Oats", kjPer100: 1985, unit: "g", amount: 10, defaultAmount: 10 },
+        { name: "Blueberries", kjPer100: 209.2, unit: "g", amount: 20, defaultAmount: 20 }
       ],
       common: [
-        { name: "Boiled Egg (水煮蛋 · 1个≈50g)", kjPer100g: 602, grams: 0, defaultGrams: 0 },
-        { name: "Chicken Breast (熟鸡胸肉)", kjPer100g: 690, grams: 0, defaultGrams: 0 },
-        { name: "Lean Beef (瘦牛肉)", kjPer100g: 795, grams: 0, defaultGrams: 0 },
-        { name: "Steamed Rice (熟米饭)", kjPer100g: 485, grams: 0, defaultGrams: 0 },
-        { name: "Whole Wheat Bread (全麦面包)", kjPer100g: 1030, grams: 0, defaultGrams: 0 },
-        { name: "Sweet Potato (蒸红薯)", kjPer100g: 360, grams: 0, defaultGrams: 0 },
-        { name: "Banana (香蕉 · 去皮)", kjPer100g: 389, grams: 0, defaultGrams: 0 },
-        { name: "Apple (苹果)", kjPer100g: 218, grams: 0, defaultGrams: 0 },
-        { name: "Chia Seeds (奇亚籽)", kjPer100g: 2033, grams: 0, defaultGrams: 0 },
-        { name: "Almonds (巴旦木/杏仁)", kjPer100g: 2423, grams: 0, defaultGrams: 0 }
+        { name: "Boiled Egg (1 egg ≈ 50g)", kjPer100: 602, unit: "g", amount: 0, defaultAmount: 0 },
+        { name: "Chicken Breast (Cooked)", kjPer100: 690, unit: "g", amount: 0, defaultAmount: 0 },
+        { name: "Lean Beef (Cooked)", kjPer100: 795, unit: "g", amount: 0, defaultAmount: 0 },
+        { name: "Steamed Rice", kjPer100: 485, unit: "g", amount: 0, defaultAmount: 0 },
+        { name: "Whole Wheat Bread", kjPer100: 1030, unit: "g", amount: 0, defaultAmount: 0 },
+        { name: "Sweet Potato (Steamed)", kjPer100: 360, unit: "g", amount: 0, defaultAmount: 0 },
+        { name: "Banana (Peeled)", kjPer100: 389, unit: "g", amount: 0, defaultAmount: 0 },
+        { name: "Apple", kjPer100: 218, unit: "g", amount: 0, defaultAmount: 0 },
+        { name: "Chia Seeds", kjPer100: 2033, unit: "g", amount: 0, defaultAmount: 0 },
+        { name: "Almonds", kjPer100: 2423, unit: "g", amount: 0, defaultAmount: 0 }
       ]
     };
 
@@ -252,30 +248,26 @@
       const query = document.getElementById("searchInput").value.trim().toLowerCase();
       list.innerHTML = "";
 
-      let totalKj = 0;
       let totalKcal = 0;
 
       data[currentTab].forEach((item, idx) => {
-        const itemKj = (item.grams / 100) * item.kjPer100g;
-        const itemKcal = itemKj / KJ_TO_KCAL;
-        totalKj += itemKj;
+        const itemKcal = ((item.amount / 100) * item.kjPer100) / KJ_TO_KCAL;
         totalKcal += itemKcal;
 
         if (currentTab === "common" && query && !item.name.toLowerCase().includes(query)) {
           return;
         }
 
-        const kcalPer100 = Math.round(item.kjPer100g / KJ_TO_KCAL);
         const row = document.createElement("div");
         row.className = "item-row";
         row.innerHTML = `
           <div>
             <div class="item-name">${item.name}</div>
-            <div class="item-sub">${item.kjPer100g} kJ / ${kcalPer100} kcal per 100g</div>
+            <div class="item-sub">${item.kjPer100} kJ / 100${item.unit}</div>
           </div>
           <div class="gram-wrap">
-            <input type="number" min="0" value="${item.grams || ""}" placeholder="0" oninput="updateGrams(${idx}, this.value)" />
-            <span class="gram-unit">g</span>
+            <input type="number" min="0" value="${item.amount || ""}" placeholder="0" oninput="updateAmount(${idx}, this.value)" />
+            <span class="gram-unit">${item.unit}</span>
           </div>
           <div class="item-kcal">${Math.round(itemKcal)} kcal</div>
         `;
@@ -283,17 +275,16 @@
       });
 
       document.getElementById("totalKcal").innerText = Math.round(totalKcal) + " kcal";
-      document.getElementById("totalKj").innerText = "(" + Math.round(totalKj) + " kJ)";
     }
 
-    function updateGrams(idx, val) {
-      data[currentTab][idx].grams = parseFloat(val) || 0;
+    function updateAmount(idx, val) {
+      data[currentTab][idx].amount = parseFloat(val) || 0;
       render();
     }
 
     function resetCurrent() {
       data[currentTab].forEach(item => {
-        item.grams = item.defaultGrams;
+        item.amount = item.defaultAmount;
       });
       render();
     }
