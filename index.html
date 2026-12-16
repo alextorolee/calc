@@ -248,16 +248,12 @@
       const query = document.getElementById("searchInput").value.trim().toLowerCase();
       list.innerHTML = "";
 
-      let totalKcal = 0;
-
       data[currentTab].forEach((item, idx) => {
-        const itemKcal = ((item.amount / 100) * item.kjPer100) / KJ_TO_KCAL;
-        totalKcal += itemKcal;
-
         if (currentTab === "common" && query && !item.name.toLowerCase().includes(query)) {
           return;
         }
 
+        const itemKcal = ((item.amount / 100) * item.kjPer100) / KJ_TO_KCAL;
         const row = document.createElement("div");
         row.className = "item-row";
         row.innerHTML = `
@@ -269,17 +265,31 @@
             <input type="number" min="0" value="${item.amount || ""}" placeholder="0" oninput="updateAmount(${idx}, this.value)" />
             <span class="gram-unit">${item.unit}</span>
           </div>
-          <div class="item-kcal">${Math.round(itemKcal)} kcal</div>
+          <div class="item-kcal" id="kcal-${idx}">${Math.round(itemKcal)} kcal</div>
         `;
         list.appendChild(row);
       });
 
-      document.getElementById("totalKcal").innerText = Math.round(totalKcal) + " kcal";
+      recalcTotal();
     }
 
     function updateAmount(idx, val) {
-      data[currentTab][idx].amount = parseFloat(val) || 0;
-      render();
+      const num = parseFloat(val) || 0;
+      data[currentTab][idx].amount = num;
+      const itemKcal = ((num / 100) * data[currentTab][idx].kjPer100) / KJ_TO_KCAL;
+      const itemEl = document.getElementById(`kcal-${idx}`);
+      if (itemEl) {
+        itemEl.innerText = Math.round(itemKcal) + " kcal";
+      }
+      recalcTotal();
+    }
+
+    function recalcTotal() {
+      let totalKcal = 0;
+      data[currentTab].forEach(item => {
+        totalKcal += ((item.amount / 100) * item.kjPer100) / KJ_TO_KCAL;
+      });
+      document.getElementById("totalKcal").innerText = Math.round(totalKcal) + " kcal";
     }
 
     function resetCurrent() {
