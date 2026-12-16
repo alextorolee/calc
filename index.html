@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meal & Shake Calorie Calculator</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --card: #f7f7f5;
+      --border: #e6e6e4;
+      --text: #37352f;
+      --muted: #787774;
+      --accent: #2eaadc;
+      --accent-soft: #eef8fc;
+      --green: #0f7b6c;
+      --green-soft: #edf7f5;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .container {
+      max-width: 560px;
+      margin: 0 auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      background: var(--bg);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .header h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .presets {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+    .preset-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    .preset-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .preset-btn.custom-preset {
+      padding-right: 26px;
+    }
+    .preset-btn:hover { background: var(--accent-soft); border-color: var(--accent); }
+    .preset-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      font-weight: 500;
+    }
+    .preset-del {
+      position: absolute;
+      right: 7px;
+      background: none;
+      border: none;
+      color: inherit;
+      opacity: 0.65;
+      font-size: 14px;
+      cursor: pointer;
+      padding: 0 2px;
+      line-height: 1;
+    }
+    .preset-del:hover { opacity: 1; color: #e03e3e; }
+    .save-preset-btn {
+      background: transparent;
+      border: 1px dashed var(--accent);
+      color: var(--accent);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .save-preset-btn:hover { background: var(--accent-soft); }
+    .save-box {
+      display: none;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding: 10px;
+      background: var(--accent-soft);
+      border-radius: 8px;
+      align-items: center;
+    }
+    .save-box.show { display: flex; }
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .item-row {
+      display: grid;
+      grid-template-columns: 1fr 90px 75px 28px;
+      gap: 8px;
+      align-items: center;
+      background: var(--card);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    .item-name { font-weight: 500; }
+    .item-sub { font-size: 11px; color: var(--muted); }
+    input[type="number"], input[type="text"] {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 13px;
+      background: #fff;
+      color: var(--text);
+    }
+    .item-kcal {
+      text-align: right;
+      font-weight: 600;
+      color: var(--green);
+    }
+    .del-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 16px;
+      padding: 0;
+    }
+    .del-btn:hover { color: #e03e3e; }
+    .add-bar {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr auto;
+      gap: 8px;
+      margin-bottom: 16px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+    .add-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 13px;
+      cursor: pointer;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .add-btn:hover { background: #ecece9; }
+    .primary-small-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 13px;
+      cursor: pointer;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--green-soft);
+      padding: 12px 14px;
+      border-radius: 10px;
+    }
+    .total-label { font-size: 13px; color: var(--green); font-weight: 500; }
+    .total-val { font-size: 22px; font-weight: 700; color: var(--green); }
+    .copy-btn {
+      background: var(--green);
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .copy-btn:hover { opacity: 0.9; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h2>🥤 Meal & Shake Calorie Calculator</h2>
+    </div>
+
+    <div class="presets" id="presetBar"></div>
+
+    <div class="save-box" id="saveBox">
+      <input type="text" id="presetNameInput" placeholder="New meal name (e.g. 🍗 Chicken Salad)" />
+      <button class="primary-small-btn" onclick="confirmSavePreset()">Save</button>
+      <button class="add-btn" onclick="toggleSaveBox(false)">Cancel</button>
+    </div>
+
+    <div class="item-list" id="itemList"></div>
+
+    <div class="add-bar">
+      <input type="text" id="newName" placeholder="Add food (e.g. Banana)" />
+      <input type="number" id="newRate" placeholder="kcal / 100g" />
+      <button class="add-btn" onclick="addCustomItem()">+ Add Food</button>
+    </div>
+
+    <div class="footer">
+      <div>
+        <div class="total-label">Total Meal Calories</div>
+        <div class="total-val" id="totalKcal">0 kcal</div>
+      </div>
+      <button class="copy-btn" id="copyBtn" onclick="copyTotal()">Copy Number</button>
+    </div>
+  </div>
+
+  <script>
+    const defaultPresets = [
+      {
+        id: "shake",
+        label: "🥑 Avocado Blueberry Shake",
+        custom: false,
+        items: [
+          { name: "Whole Milk", rate: 62, grams: 250 },
+          { name: "Avocado", rate: 160, grams: 60 },
+          { name: "Blueberries", rate: 57, grams: 50 }
+        ]
+      },
+      {
+        id: "yogurt",
+        label: "🥣 Yogurt Oat Bowl",
+        custom: false,
+        items: [
+          { name: "Unsweetened Yogurt", rate: 85, grams: 150 },
+          { name: "Rolled Oats", rate: 370, grams: 40 },
+          { name: "Blueberries", rate: 57, grams: 50 }
+        ]
+      }
+    ];
+
+    let customPresets = JSON.parse(localStorage.getItem("myCustomMealPresets") || "[]");
+    let activePresetId = "shake";
+    let items = JSON.parse(JSON.stringify(defaultPresets[0].items));
+
+    function getAllPresets() {
+      return [...defaultPresets, ...customPresets];
+    }
+
+    function renderPresets() {
+      const bar = document.getElementById("presetBar");
+      bar.innerHTML = "";
+
+      getAllPresets().forEach(p => {
+        const wrap = document.createElement("div");
+        wrap.className = "preset-wrap";
+
+        const btn = document.createElement("button");
+        btn.className = "preset-btn" + (p.custom ? " custom-preset" : "") + (activePresetId === p.id ? " active" : "");
+        btn.innerText = p.label;
+        btn.onclick = () => selectPreset(p.id);
+        wrap.appendChild(btn);
+
+        if (p.custom) {
+          const del = document.createElement("button");
+          del.className = "preset-del";
+          del.innerText = "×";
+          del.title = "Delete preset";
+          del.onclick = (e) => {
+            e.stopPropagation();
+            deleteCustomPreset(p.id);
+          };
+          wrap.appendChild(del);
+        }
+
+        bar.appendChild(wrap);
+      });
+
+      const clearBtn = document.createElement("button");
+      clearBtn.className = "preset-btn" + (activePresetId === "empty" ? " active" : "");
+      clearBtn.innerText = "🧹 Clear";
+      clearBtn.onclick = () => {
+        activePresetId = "empty";
+        items = [];
+        renderPresets();
+        renderItems();
+      };
+      bar.appendChild(clearBtn);
+
+      const saveTrigger = document.createElement("button");
+      saveTrigger.className = "save-preset-btn";
+      saveTrigger.innerText = "+ Save Current as Preset";
+      saveTrigger.onclick = () => toggleSaveBox(true);
+      bar.appendChild(saveTrigger);
+    }
+
+    function selectPreset(id) {
+      const found = getAllPresets().find(p => p.id === id);
+      if (!found) return;
+      activePresetId = id;
+      items = JSON.parse(JSON.stringify(found.items));
+      renderPresets();
+      renderItems();
+    }
+
+    function toggleSaveBox(show) {
+      const box = document.getElementById("saveBox");
+      if (show) {
+        if (items.length === 0) {
+          alert("Please add at least one food item first!");
+          return;
+        }
+        box.classList.add("show");
+        document.getElementById("presetNameInput").focus();
+      } else {
+        box.classList.remove("show");
+        document.getElementById("presetNameInput").value = "";
+      }
+    }
+
+    function confirmSavePreset() {
+      const name = document.getElementById("presetNameInput").value.trim();
+      if (!name) return;
+      const newId = "custom_" + Date.now();
+      customPresets.push({
+        id: newId,
+        label: name,
+        custom: true,
+        items: JSON.parse(JSON.stringify(items))
+      });
+      localStorage.setItem("myCustomMealPresets", JSON.stringify(customPresets));
+      activePresetId = newId;
+      toggleSaveBox(false);
+      renderPresets();
+    }
+
+    function deleteCustomPreset(id) {
+      customPresets = customPresets.filter(p => p.id !== id);
+      localStorage.setItem("myCustomMealPresets", JSON.stringify(customPresets));
+      if (activePresetId === id) {
+        selectPreset("shake");
+      } else {
+        renderPresets();
+      }
+    }
+
+    function renderItems() {
+      const list = document.getElementById("itemList");
+      list.innerHTML = "";
+      let total = 0;
+
+      items.forEach((item, idx) => {
+        const kcal = Math.round((item.grams / 100) * item.rate);
+        total += kcal;
+
+        const row = document.createElement("div");
+        row.className = "item-row";
+        row.innerHTML = `
+          <div>
+            <div class="item-name">${item.name}</div>
+            <div class="item-sub">${item.rate} kcal / 100g</div>
+          </div>
+          <div>
+            <input type="number" min="0" value="${item.grams}" oninput="updateGrams(${idx}, this.value)" placeholder="grams" />
+          </div>
+          <div class="item-kcal">${kcal} kcal</div>
+          <button class="del-btn" onclick="removeItem(${idx})" title="Remove">×</button>
+        `;
+        list.appendChild(row);
+      });
+
+      document.getElementById("totalKcal").innerText = total + " kcal";
+    }
+
+    function updateGrams(idx, val) {
+      items[idx].grams = parseFloat(val) || 0;
+      renderItems();
+    }
+
+    function removeItem(idx) {
+      items.splice(idx, 1);
+      renderItems();
+    }
+
+    function addCustomItem() {
+      const name = document.getElementById("newName").value.trim();
+      const rate = parseFloat(document.getElementById("newRate").value);
+      if (!name || isNaN(rate)) return;
+      items.push({ name, rate, grams: 100 });
+      document.getElementById("newName").value = "";
+      document.getElementById("newRate").value = "";
+      renderItems();
+    }
+
+    function copyTotal() {
+      const num = document.getElementById("totalKcal").innerText.replace(" kcal", "");
+      navigator.clipboard.writeText(num);
+      const btn = document.getElementById("copyBtn");
+      btn.innerText = "Copied!";
+      setTimeout(() => btn.innerText = "Copy Number", 1200);
+    }
+
+    renderPresets();
+    renderItems();
+  </script>
+</body>
+</html>
