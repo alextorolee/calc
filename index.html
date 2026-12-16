@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Meal & Shake Calorie Calculator</title>
+  <title>Meal & Common Foods Calorie Calculator</title>
   <style>
     :root {
       --bg: #ffffff;
@@ -43,82 +43,56 @@
       font-size: 16px;
       font-weight: 600;
     }
-    .presets {
+    .tabs {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
       margin-bottom: 14px;
-      align-items: center;
     }
-    .preset-wrap {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-    }
-    .preset-btn {
+    .tab-btn {
       background: var(--card);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 6px 12px;
+      padding: 7px 12px;
       border-radius: 8px;
       font-size: 13px;
       cursor: pointer;
       transition: all 0.15s;
     }
-    .preset-btn.custom-preset {
-      padding-right: 26px;
-    }
-    .preset-btn:hover { background: var(--accent-soft); border-color: var(--accent); }
-    .preset-btn.active {
+    .tab-btn:hover { background: var(--accent-soft); border-color: var(--accent); }
+    .tab-btn.active {
       background: var(--accent);
       color: #fff;
       border-color: var(--accent);
       font-weight: 500;
     }
-    .preset-del {
-      position: absolute;
-      right: 7px;
-      background: none;
-      border: none;
-      color: inherit;
-      opacity: 0.65;
-      font-size: 14px;
-      cursor: pointer;
-      padding: 0 2px;
-      line-height: 1;
-    }
-    .preset-del:hover { opacity: 1; color: #e03e3e; }
-    .save-preset-btn {
-      background: transparent;
-      border: 1px dashed var(--accent);
-      color: var(--accent);
-      padding: 6px 11px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .save-preset-btn:hover { background: var(--accent-soft); }
-    .save-box {
+    .search-bar {
       display: none;
-      gap: 8px;
-      margin-bottom: 14px;
-      padding: 10px;
-      background: var(--accent-soft);
-      border-radius: 8px;
-      align-items: center;
+      margin-bottom: 12px;
     }
-    .save-box.show { display: flex; }
+    .search-bar.show {
+      display: block;
+    }
+    .search-bar input {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      background: var(--card);
+      color: var(--text);
+    }
     .item-list {
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      margin-bottom: 14px;
+      gap: 9px;
+      margin-bottom: 16px;
+      max-height: 310px;
+      overflow-y: auto;
     }
     .item-row {
       display: grid;
-      grid-template-columns: 1fr 90px 75px 28px;
+      grid-template-columns: 1fr 88px 72px;
       gap: 8px;
       align-items: center;
       background: var(--card);
@@ -128,58 +102,32 @@
     }
     .item-name { font-weight: 500; }
     .item-sub { font-size: 11px; color: var(--muted); }
-    input[type="number"], input[type="text"] {
+    .gram-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .gram-wrap input {
       width: 100%;
-      padding: 6px 8px;
+      padding: 5px 22px 5px 8px;
       border: 1px solid var(--border);
       border-radius: 6px;
       font-size: 13px;
       background: #fff;
       color: var(--text);
+      text-align: right;
+    }
+    .gram-unit {
+      position: absolute;
+      right: 7px;
+      font-size: 11px;
+      color: var(--muted);
+      pointer-events: none;
     }
     .item-kcal {
       text-align: right;
       font-weight: 600;
       color: var(--green);
-    }
-    .del-btn {
-      background: none;
-      border: none;
-      color: var(--muted);
-      cursor: pointer;
-      font-size: 16px;
-      padding: 0;
-    }
-    .del-btn:hover { color: #e03e3e; }
-    .add-bar {
-      display: grid;
-      grid-template-columns: 1.4fr 1fr auto;
-      gap: 8px;
-      margin-bottom: 16px;
-      padding-top: 10px;
-      border-top: 1px dashed var(--border);
-    }
-    .add-btn {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 6px 12px;
-      font-size: 13px;
-      cursor: pointer;
-      font-weight: 500;
-      white-space: nowrap;
-    }
-    .add-btn:hover { background: #ecece9; }
-    .primary-small-btn {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      border-radius: 6px;
-      padding: 6px 12px;
-      font-size: 13px;
-      cursor: pointer;
-      font-weight: 500;
-      white-space: nowrap;
     }
     .footer {
       display: flex;
@@ -189,8 +137,24 @@
       padding: 12px 14px;
       border-radius: 10px;
     }
-    .total-label { font-size: 13px; color: var(--green); font-weight: 500; }
+    .total-label { font-size: 12px; color: var(--green); font-weight: 500; }
     .total-val { font-size: 22px; font-weight: 700; color: var(--green); }
+    .total-kj { font-size: 12px; color: var(--muted); font-weight: 400; margin-left: 6px; }
+    .footer-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .reset-btn {
+      background: #fff;
+      color: var(--green);
+      border: 1px solid var(--green);
+      padding: 8px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .reset-btn:hover { background: #e2f2ef; }
     .copy-btn {
       background: var(--green);
       color: #fff;
@@ -207,209 +171,131 @@
 <body>
   <div class="container">
     <div class="header">
-      <h2>🥤 Meal & Shake Calorie Calculator</h2>
+      <h2>🥤 Meal & Food Calorie Calculator</h2>
     </div>
 
-    <div class="presets" id="presetBar"></div>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('shake', this)">🥑 Avocado Blueberry Shake</button>
+      <button class="tab-btn" onclick="switchTab('yogurt', this)">🥣 Yogurt Oat Bowl</button>
+      <button class="tab-btn" onclick="switchTab('common', this)">🍱 Other Common Foods</button>
+    </div>
 
-    <div class="save-box" id="saveBox">
-      <input type="text" id="presetNameInput" placeholder="New meal name (e.g. 🍗 Chicken Salad)" />
-      <button class="primary-small-btn" onclick="confirmSavePreset()">Save</button>
-      <button class="add-btn" onclick="toggleSaveBox(false)">Cancel</button>
+    <div class="search-bar" id="searchBar">
+      <input type="text" id="searchInput" placeholder="Search common foods (e.g. Chicken, Egg, Rice)..." oninput="render()" />
     </div>
 
     <div class="item-list" id="itemList"></div>
 
-    <div class="add-bar">
-      <input type="text" id="newName" placeholder="Add food (e.g. Banana)" />
-      <input type="number" id="newRate" placeholder="kcal / 100g" />
-      <button class="add-btn" onclick="addCustomItem()">+ Add Food</button>
-    </div>
-
     <div class="footer">
       <div>
-        <div class="total-label">Total Meal Calories</div>
-        <div class="total-val" id="totalKcal">0 kcal</div>
+        <div class="total-label">Total Calories</div>
+        <div>
+          <span class="total-val" id="totalKcal">0 kcal</span>
+          <span class="total-kj" id="totalKj">(0 kJ)</span>
+        </div>
       </div>
-      <button class="copy-btn" id="copyBtn" onclick="copyTotal()">Copy Number</button>
+      <div class="footer-actions">
+        <button class="reset-btn" onclick="resetCurrent()" title="Reset weights">Reset</button>
+        <button class="copy-btn" id="copyBtn" onclick="copyTotal()">Copy kcal</button>
+      </div>
     </div>
   </div>
 
   <script>
-    const defaultPresets = [
-      {
-        id: "shake",
-        label: "🥑 Avocado Blueberry Shake",
-        custom: false,
-        items: [
-          { name: "Whole Milk", rate: 62, grams: 250 },
-          { name: "Avocado", rate: 160, grams: 60 },
-          { name: "Blueberries", rate: 57, grams: 50 }
-        ]
-      },
-      {
-        id: "yogurt",
-        label: "🥣 Yogurt Oat Bowl",
-        custom: false,
-        items: [
-          { name: "Unsweetened Yogurt", rate: 85, grams: 150 },
-          { name: "Rolled Oats", rate: 370, grams: 40 },
-          { name: "Blueberries", rate: 57, grams: 50 }
-        ]
+    const KJ_TO_KCAL = 4.184;
+
+    const initialData = {
+      shake: [
+        { name: "Milk (牛奶)", kjPer100g: 287, grams: 250, defaultGrams: 250 },
+        { name: "Avocado (牛油果)", kjPer100g: 597, grams: 60, defaultGrams: 60 },
+        { name: "Blueberries (蓝莓)", kjPer100g: 209.2, grams: 50, defaultGrams: 50 }
+      ],
+      yogurt: [
+        { name: "Yogurt (酸奶)", kjPer100g: 351, grams: 150, defaultGrams: 150 },
+        { name: "Oats (燕麦)", kjPer100g: 1985, grams: 40, defaultGrams: 40 },
+        { name: "Blueberries (蓝莓)", kjPer100g: 209.2, grams: 50, defaultGrams: 50 }
+      ],
+      common: [
+        { name: "Boiled Egg (水煮蛋 · 1个≈50g)", kjPer100g: 602, grams: 0, defaultGrams: 0 },
+        { name: "Chicken Breast (熟鸡胸肉)", kjPer100g: 690, grams: 0, defaultGrams: 0 },
+        { name: "Lean Beef (瘦牛肉)", kjPer100g: 795, grams: 0, defaultGrams: 0 },
+        { name: "Steamed Rice (熟米饭)", kjPer100g: 485, grams: 0, defaultGrams: 0 },
+        { name: "Whole Wheat Bread (全麦面包)", kjPer100g: 1030, grams: 0, defaultGrams: 0 },
+        { name: "Sweet Potato (蒸红薯)", kjPer100g: 360, grams: 0, defaultGrams: 0 },
+        { name: "Banana (香蕉 · 去皮)", kjPer100g: 389, grams: 0, defaultGrams: 0 },
+        { name: "Apple (苹果)", kjPer100g: 218, grams: 0, defaultGrams: 0 },
+        { name: "Chia Seeds (奇亚籽)", kjPer100g: 2033, grams: 0, defaultGrams: 0 },
+        { name: "Almonds (巴旦木/杏仁)", kjPer100g: 2423, grams: 0, defaultGrams: 0 }
+      ]
+    };
+
+    let data = JSON.parse(JSON.stringify(initialData));
+    let currentTab = "shake";
+
+    function switchTab(tab, btn) {
+      currentTab = tab;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+
+      const searchBar = document.getElementById("searchBar");
+      if (tab === "common") {
+        searchBar.classList.add("show");
+      } else {
+        searchBar.classList.remove("show");
+        document.getElementById("searchInput").value = "";
       }
-    ];
-
-    let customPresets = JSON.parse(localStorage.getItem("myCustomMealPresets") || "[]");
-    let activePresetId = "shake";
-    let items = JSON.parse(JSON.stringify(defaultPresets[0].items));
-
-    function getAllPresets() {
-      return [...defaultPresets, ...customPresets];
+      render();
     }
 
-    function renderPresets() {
-      const bar = document.getElementById("presetBar");
-      bar.innerHTML = "";
+    function render() {
+      const list = document.getElementById("itemList");
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+      list.innerHTML = "";
 
-      getAllPresets().forEach(p => {
-        const wrap = document.createElement("div");
-        wrap.className = "preset-wrap";
+      let totalKj = 0;
+      let totalKcal = 0;
 
-        const btn = document.createElement("button");
-        btn.className = "preset-btn" + (p.custom ? " custom-preset" : "") + (activePresetId === p.id ? " active" : "");
-        btn.innerText = p.label;
-        btn.onclick = () => selectPreset(p.id);
-        wrap.appendChild(btn);
+      data[currentTab].forEach((item, idx) => {
+        const itemKj = (item.grams / 100) * item.kjPer100g;
+        const itemKcal = itemKj / KJ_TO_KCAL;
+        totalKj += itemKj;
+        totalKcal += itemKcal;
 
-        if (p.custom) {
-          const del = document.createElement("button");
-          del.className = "preset-del";
-          del.innerText = "×";
-          del.title = "Delete preset";
-          del.onclick = (e) => {
-            e.stopPropagation();
-            deleteCustomPreset(p.id);
-          };
-          wrap.appendChild(del);
-        }
-
-        bar.appendChild(wrap);
-      });
-
-      const clearBtn = document.createElement("button");
-      clearBtn.className = "preset-btn" + (activePresetId === "empty" ? " active" : "");
-      clearBtn.innerText = "🧹 Clear";
-      clearBtn.onclick = () => {
-        activePresetId = "empty";
-        items = [];
-        renderPresets();
-        renderItems();
-      };
-      bar.appendChild(clearBtn);
-
-      const saveTrigger = document.createElement("button");
-      saveTrigger.className = "save-preset-btn";
-      saveTrigger.innerText = "+ Save Current as Preset";
-      saveTrigger.onclick = () => toggleSaveBox(true);
-      bar.appendChild(saveTrigger);
-    }
-
-    function selectPreset(id) {
-      const found = getAllPresets().find(p => p.id === id);
-      if (!found) return;
-      activePresetId = id;
-      items = JSON.parse(JSON.stringify(found.items));
-      renderPresets();
-      renderItems();
-    }
-
-    function toggleSaveBox(show) {
-      const box = document.getElementById("saveBox");
-      if (show) {
-        if (items.length === 0) {
-          alert("Please add at least one food item first!");
+        if (currentTab === "common" && query && !item.name.toLowerCase().includes(query)) {
           return;
         }
-        box.classList.add("show");
-        document.getElementById("presetNameInput").focus();
-      } else {
-        box.classList.remove("show");
-        document.getElementById("presetNameInput").value = "";
-      }
-    }
 
-    function confirmSavePreset() {
-      const name = document.getElementById("presetNameInput").value.trim();
-      if (!name) return;
-      const newId = "custom_" + Date.now();
-      customPresets.push({
-        id: newId,
-        label: name,
-        custom: true,
-        items: JSON.parse(JSON.stringify(items))
-      });
-      localStorage.setItem("myCustomMealPresets", JSON.stringify(customPresets));
-      activePresetId = newId;
-      toggleSaveBox(false);
-      renderPresets();
-    }
-
-    function deleteCustomPreset(id) {
-      customPresets = customPresets.filter(p => p.id !== id);
-      localStorage.setItem("myCustomMealPresets", JSON.stringify(customPresets));
-      if (activePresetId === id) {
-        selectPreset("shake");
-      } else {
-        renderPresets();
-      }
-    }
-
-    function renderItems() {
-      const list = document.getElementById("itemList");
-      list.innerHTML = "";
-      let total = 0;
-
-      items.forEach((item, idx) => {
-        const kcal = Math.round((item.grams / 100) * item.rate);
-        total += kcal;
-
+        const kcalPer100 = Math.round(item.kjPer100g / KJ_TO_KCAL);
         const row = document.createElement("div");
         row.className = "item-row";
         row.innerHTML = `
           <div>
             <div class="item-name">${item.name}</div>
-            <div class="item-sub">${item.rate} kcal / 100g</div>
+            <div class="item-sub">${item.kjPer100g} kJ / ${kcalPer100} kcal per 100g</div>
           </div>
-          <div>
-            <input type="number" min="0" value="${item.grams}" oninput="updateGrams(${idx}, this.value)" placeholder="grams" />
+          <div class="gram-wrap">
+            <input type="number" min="0" value="${item.grams || ""}" placeholder="0" oninput="updateGrams(${idx}, this.value)" />
+            <span class="gram-unit">g</span>
           </div>
-          <div class="item-kcal">${kcal} kcal</div>
-          <button class="del-btn" onclick="removeItem(${idx})" title="Remove">×</button>
+          <div class="item-kcal">${Math.round(itemKcal)} kcal</div>
         `;
         list.appendChild(row);
       });
 
-      document.getElementById("totalKcal").innerText = total + " kcal";
+      document.getElementById("totalKcal").innerText = Math.round(totalKcal) + " kcal";
+      document.getElementById("totalKj").innerText = "(" + Math.round(totalKj) + " kJ)";
     }
 
     function updateGrams(idx, val) {
-      items[idx].grams = parseFloat(val) || 0;
-      renderItems();
+      data[currentTab][idx].grams = parseFloat(val) || 0;
+      render();
     }
 
-    function removeItem(idx) {
-      items.splice(idx, 1);
-      renderItems();
-    }
-
-    function addCustomItem() {
-      const name = document.getElementById("newName").value.trim();
-      const rate = parseFloat(document.getElementById("newRate").value);
-      if (!name || isNaN(rate)) return;
-      items.push({ name, rate, grams: 100 });
-      document.getElementById("newName").value = "";
-      document.getElementById("newRate").value = "";
-      renderItems();
+    function resetCurrent() {
+      data[currentTab].forEach(item => {
+        item.grams = item.defaultGrams;
+      });
+      render();
     }
 
     function copyTotal() {
@@ -417,11 +303,10 @@
       navigator.clipboard.writeText(num);
       const btn = document.getElementById("copyBtn");
       btn.innerText = "Copied!";
-      setTimeout(() => btn.innerText = "Copy Number", 1200);
+      setTimeout(() => btn.innerText = "Copy kcal", 1200);
     }
 
-    renderPresets();
-    renderItems();
+    render();
   </script>
 </body>
 </html>
